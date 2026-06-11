@@ -1,0 +1,9 @@
+.DS_Store
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# Runtime scratch (lives at /workspace/agent/findings/agent_queue/, never here)
+/agent_queue/
