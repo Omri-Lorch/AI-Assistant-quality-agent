@@ -153,3 +153,13 @@ Source: Slack #C0AGV6HLLFJ, 2026-05-14, Raphael Bottino thread.
 - Two follow-ups deferred without blocking Phase 2: Prompt E (eval-to-concept fixture mapping) and Prompt F (production judge `investigation_agent/judge/judge.py`) sharpen Loop 0 §5 during Phase 2's first weekly cycle. The Sony 0-entries Datadog finding may be overstated — settled by one Arango query.
 
 ---
+
+## Quality Agent — Persona durability + backtest harness — 2026-06-15
+
+- Persona restructured into durable identity (`agent/quality-agent/CLAUDE.md`) plus a phase manifest (`agent/quality-agent/phase.md`); all "Q2/Q3" and "Phase X" content removed from the persona — phases become a one-file edit, not a persona rewrite. Persona §3 names a ≥18-month time horizon and §16 names a 5+ phase lifecycle.
+- Three durable primitives moved into the persona: 5 timeless questions (§2), the failure-mode vocabulary with explicit "vocabulary-extension-candidate" path for `data_readiness_state` (§6), and a fail-stop on `phase.md` missing/expired (§14).
+- Backtest harness designed (`findings/2026-06-15_backtest_design.md`): 10 historical fixtures (AI-627, AI-619, FEA-69, CON-3064, OpenLoop POV, CON-3141 Jonah-only, AI-450/504/627 cluster, AI-512+AI-502 Sony hard-down, PRD-8720 Bottino, daily-rater faithfulness gap) covering all 8 decision-tree gates and all 4 action levels; binary rubric reuses `nucleus/tests/evaluation/assistant/llm_judge.py` (no new harness code).
+- Backtest is the new Phase 1 → Phase 2 promotion gate: ≥80% aggregate accuracy + 100% P1-case accuracy + correct vocab-candidate flag on bt-001. Skill `skills/historical-replay/SKILL.md` runs the corpus offline and writes a scorecard to `agent_queue/backtest/`; runs are mandatory pre-deploy, quarterly, on every vocab/decision-tree change, and within 7 days of any LLM model bump.
+- Q3 handoff (`findings/2026-05-24_q3_handoff.md` §0) updated with phase-name reconciliation between this doc's "Phase 1/2/3/4" and `phase.md`'s `q2_phase_1` / `q3_phase_2` / `q4_phase_3` / `2027_phase_4`. Open ask: Omri labels the 10 fixtures (~2h) so the corpus file `gold_set/backtest_corpus_v1.jsonl` can be assembled and the first backtest run before live deploy.
+
+---

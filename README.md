@@ -1,37 +1,48 @@
 # AI Assistant Quality Agent
 
 Owner: Omri (PM, Linx Security AI domain).
-Status: Q2 Phase 1 — ready to deploy. Loop 1 (daily monitor) + P1 incident path only.
+Persona: durable, time-horizon ≥18 months. Lifecycle phases (Phase 0 → Phase 5+) are governed by `phase.md` — flipping a phase is a one-file edit, not a persona rewrite.
+Active phase: `q2_phase_1` (read `phase.md` for the manifest). Loop 1 (daily monitor) + P1 incident path are ON. Backtest harness (`skills/historical-replay/`) gates the move to `q3_phase_2`.
 
-The agent monitors AI Assistant quality continuously, classifies failures using a precise vocabulary (`context/07_Quality_Agent_Charter.md` §4), and emits evidence-based findings to a queue Omri reviews. It does not own the roadmap and does not write to customer surfaces.
+The agent monitors AI Assistant quality continuously, classifies failures using a precise vocabulary (`CLAUDE.md` §6), and emits evidence-based findings to a queue Omri reviews. It does not own the roadmap and does not write to customer surfaces.
 
 > Source-of-truth note: this repo is the agent's deployable home. The discovery workbench (`linx-assistant-discovery/`) is where the persona, charter, evidence pipeline, issue policy, eval harness, gold set, and findings were authored. They are mirrored here so the agent runs self-contained. Re-runs of any slash command in the discovery repo are the source of new artifacts; promote them by copying into this repo's `findings/` and committing.
 
 ---
 
-## What ships in Q2
+## What's active in `q2_phase_1`
+
+(Read `phase.md` for the binding manifest. The bullets below are a snapshot.)
 
 - **Loop 1 — daily monitor.** Skill: `skills/quality-monitor/`. Cron 08:00 UTC weekdays. Pulls deltas across Linear, Slack, Datadog, CON, MCP, Grain (linked-only), Notion (linked-only), CRM (linked-only); normalizes; deduplicates twice; classifies via the binding decision tree; emits Level 0 records and Level 1 drafts to `agent_queue/`.
-- **P1 incident path.** Skill: `skills/quality-incident/`. 2-hour memo SLA on hard-down or false-confirmation against Sony / Crunchyroll / explicitly-named P1 tenants. Posts headline + path to `#assistant-quality-incidents`. Does not page Dor — that is on Omri.
-- **Action-level ceiling: Level 1.** No Level 2 (Linear-issue draft) and no Level 3 (auto-create) in Q2. Both are gated behind Phase 2 precision thresholds in `findings/2026-05-24_q3_handoff.md`.
+- **P1 incident path.** Skill: `skills/quality-incident/`. 2-hour memo SLA on hard-down or false-confirmation against Sony / Crunchyroll / explicitly-named P1 tenants. Posts headline + path to `#assistant-quality-incidents`. Does not page Dor — that is on Omri. ALWAYS on, in every phase.
+- **Historical replay (manual).** Skill: `skills/historical-replay/`. Runs the agent against `gold_set/backtest_corpus_v1.jsonl` and grades using `context/10_Eval_Harness.md` binary rubric. Mandatory pre-deploy and on every vocab/decision-tree/model-version change. The Phase 1 → Phase 2 promotion gate.
+- **Action-level ceiling: Level 1.** Per `phase.md` §action_level_ceiling. No Level 2 (Linear-issue draft) and no Level 3 (auto-create) in this phase. Both are gated behind the promotion criteria in `phase.md` §promotion_criteria + `findings/2026-06-15_backtest_design.md`.
 
-## What is deferred to Q3 (and why)
+## What unlocks `q3_phase_2`
 
-- **Loop 2 — weekly error analysis.** Q3, after the Phase 2 precision threshold (≥80% precision on the gold set across two consecutive weekly self-evals) clears.
-- **Loop 3 — monthly fix prioritization.** Q3, after Loop 2 ships and a customer-impact field exists for every cluster.
-- **Linear-write scope on the access profile.** Q2 forbids. Q3 may permit per the Q3 handoff doc.
+Per `phase.md` §promotion_criteria, all four must clear:
+
+1. **Backtest accuracy ≥80%** on `gold_set/backtest_corpus_v1.jsonl` (`findings/2026-06-15_backtest_design.md`).
+2. **P1-case accuracy = 100%** on the corpus (bt-002 + bt-008). Non-negotiable.
+3. **Reviewer discipline.** ≥10 Level 1 drafts reviewed by Omri with a labeled outcome; acceptance ≥60%.
+4. **Telemetry instrument.** Live `action_confirmed=false` event on the AI Assistant surface so the false-confirmation P1 trigger can fire in real time.
+
+`phase.md` also defines demotion triggers (auto-revert to Phase 0 on misclassified P1, privacy violation, SLA miss >3 days, accuracy drop, or fail-stop on missing binding file >24h).
 
 ## Repo layout
 
 ```
 .
-├── CLAUDE.md                       # Agent persona — read on every session start
+├── CLAUDE.md                       # Agent persona — durable, read on every session start
+├── phase.md                        # Phase manifest — read on every session start (current: q2_phase_1)
 ├── agent-config.json               # Identity, schedule, queue, incident channel
-├── group-allowlist.json            # Slack senders allowed to invoke the agent (Omri only in Q2)
+├── group-allowlist.json            # Slack senders allowed to invoke the agent (Omri only in current phase)
 ├── README.md                       # This file
 ├── skills/
 │   ├── quality-monitor/SKILL.md    # Loop 1 daily monitor
-│   └── quality-incident/SKILL.md   # P1 incident memo path
+│   ├── quality-incident/SKILL.md   # P1 incident memo path (always on)
+│   └── historical-replay/SKILL.md  # Backtest harness — replay on known-truth corpus
 ├── context/                        # Binding rules; persona reads these in order
 │   ├── 07_Quality_Agent_Charter.md   # Scope, vocabulary, principles
 │   ├── 08_Evidence_Pipeline.md       # Sources, schema, dedupe passes
@@ -50,6 +61,7 @@ The agent monitors AI Assistant quality continuously, classifies failures using 
 │   ├── 2026-05-24_loop_0_eval_inventory.md      # Loop 0 v1 (methodology pass)
 │   ├── 2026-06-11_loop_0_evals_inventory_v2.md  # Loop 0 v2 (empirical inventory)
 │   ├── 2026-06-11_satisfaction_rubric_faithfulness_gap.md   # Why daily rater can't see false-confirmation
+│   ├── 2026-06-15_backtest_design.md     # 10-issue corpus, rubric, Phase 2 promotion gate
 │   ├── 2026-05-24_launch_readiness_checklist.md # 10 gates with verification state
 │   ├── 2026-05-24_q3_handoff.md          # Phase 2/3/4 thresholds and templates
 │   ├── linear_sweep.md                   # 62-issue evidence base, classified
@@ -81,8 +93,10 @@ Ordered checklist (mirrors `findings/2026-05-24_launch_readiness_checklist.md`):
 2. **Mounts.** This repo at the agent home. `linx-security/nucleus` mounted read-only at `/workspace/extra/nucleus/` for production code grounding.
 3. **Slack allowlist.** Confirm the Slack ID in `group-allowlist.json` matches Omri. Add the agent bot user to `#assistant-quality-incidents`.
 4. **Cron.** Wire `loop1_daily_monitor` (`0 8 * * 1-5`) and `loop_quarterly_self_review` (`0 9 1 1,4,7,10 *`) per `agent-config.json`.
-5. **Smoke test.** Run `quality-monitor` skill manually. Confirm artifact emission to `agent_queue/raw/` and `agent_queue/drafts/`. Confirm zero Slack post on a quiet day.
-6. **Gold-set wire-up.** When the eval-grading harness is live (Phase 2 prep, Q3), point it at `findings/2026-05-24_gold_set.md` per `context/10_Eval_Harness.md`.
+5. **Backtest corpus.** Assemble `gold_set/backtest_corpus_v1.jsonl` per `findings/2026-06-15_backtest_design.md` §3 (one fixture per line). Omri labels the 10 fixtures; PMs Agent or a small script can pull point-in-time Linear data into the schema. Without this file, `skills/historical-replay/` fail-stops.
+6. **Smoke test (Loop 1).** Run `quality-monitor` skill manually against a 1-day window. Confirm artifact emission to `agent_queue/raw/` and `agent_queue/drafts/`. Confirm zero Slack post on a quiet day.
+7. **Pre-deploy backtest.** Run `skills/historical-replay/` against `backtest_corpus_v1.jsonl`. Verify ≥80% aggregate accuracy + 100% P1-case accuracy + correct vocab-candidate flag on bt-001. **If any fails, the deploy is paused and the gap is logged as a Level 1 finding before any further work.**
+8. **Gold-set wire-up for Loop 2.** When Loop 2 turns ON in `phase.md`, point the weekly self-eval at `findings/2026-05-24_gold_set.md` per `context/10_Eval_Harness.md`.
 
 ## Open asks
 
