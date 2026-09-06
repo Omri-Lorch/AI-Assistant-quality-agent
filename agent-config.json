@@ -1,0 +1,19 @@
+{
+  "agentId": "quality-agent",
+  "assistantName": "Quality Agent",
+  "accessProfileId": "TBD-DOR-TO-MINT",
+  "repos": ["nucleus"],
+  "schedule": {
+    "loop1_daily_monitor": "0 8 * * 1-5",
+    "loop_quarterly_self_review": "0 9 1 1,4,7,10 *"
+  },
+  "incidentChannel": "#assistant-quality-incidents",
+  "queue": {
+    "path": "/workspace/agent/findings/agent_queue/",
+    "maxUnreadDrafts": 14,
+    "reviewerSlaHours": 24
+  },
+  "version": "0.1.0-q2-phase1",
+  "owner": "omri",
+  "notes": "Q2 ships Loop 1 + P1 incident path only. Phases 3-4 (Linear drafting, fix-prioritization memo) deferred to Q3 per findings/2026-05-24_q3_handoff.md. Do not add Linear-write or Slack-broadcast scopes to the access profile in Q2."
+}

@@ -1,0 +1,14 @@
+{
+  "_comment": "Slack senders allowed to invoke the Quality Agent in DM or threads. Q2: Omri only. Add Dor in Q3 for incident-page testing. Do not add anyone else without a written reason filed in findings/.",
+  "allowedUsers": [
+    {
+      "slackUserId": "TBD-OMRI-SLACK-ID",
+      "name": "Omri",
+      "role": "owner",
+      "addedDate": "2026-06-11"
+    }
+  ],
+  "allowedGroups": [],
+  "denyAll": false,
+  "version": "0.1.0-q2-phase1"
+}
