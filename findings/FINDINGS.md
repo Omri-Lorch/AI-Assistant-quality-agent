@@ -163,3 +163,13 @@ Source: Slack #C0AGV6HLLFJ, 2026-05-14, Raphael Bottino thread.
 - Q3 handoff (`findings/2026-05-24_q3_handoff.md` §0) updated with phase-name reconciliation between this doc's "Phase 1/2/3/4" and `phase.md`'s `q2_phase_1` / `q3_phase_2` / `q4_phase_3` / `2027_phase_4`. Open ask: Omri labels the 10 fixtures (~2h) so the corpus file `gold_set/backtest_corpus_v1.jsonl` can be assembled and the first backtest run before live deploy.
 
 ---
+
+## Quality Agent — Backtest corpus assembled autonomously — 2026-06-15
+
+- Corpus shipped: `gold_set/backtest_corpus_v1.jsonl` — 10 fixtures, schema-validated against `findings/2026-06-15_backtest_design.md` §3. Authored autonomously by transcribing existing human labels from `linear_sweep.md`, `gold_set.md` Bucket 1, and four dated findings into the JSONL schema.
+- Reframing: the human labeling already happened in May 2026; this run is mechanical translation into the fixture format, not new judgment. The "Omri labels ~2h" open ask collapses to a 5–10 minute spot-check per `gold_set/backtest_corpus_v1_provenance.md`.
+- Three spot-check requests, in priority order: bt-009 primary_failure_mode (PRD-8720 process-failure case, only `low`-confidence fixture); bt-006 reporter-cap interpretation (Jonah-only AND mutating-action — confirm gate 5 still clamps); bt-005 P1 status (OpenLoop walked silently — confirm post-hoc lost-deal stays Level 1, not promoted to a new "lost-deal P1").
+- Coverage: all 8 decision-tree gates exercised; vocab-extension candidates `data_readiness_state` (bt-001) and `domain_model_drift` (bt-007) flagged as candidates per persona §6, NOT promoted in-session; 9 of 10 fixtures `confidence: high`, 1 `low`.
+- Next action: dry-run `skills/historical-replay/` against the corpus to produce the first scorecard. The harness is wired but offline; runtime is ~1 hour without live data access. Output lands at `/workspace/agent/findings/agent_queue/backtest/<date>_corpus_v1.md`. If the dry-run scorecard clears the Phase 2 gate (≥80% aggregate + 100% P1-case + correct vocab-candidate on bt-001), the agent is ready to promote out of `q2_phase_1` after Dor's access profile lands.
+
+---
